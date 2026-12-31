@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="320dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_panel"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            style="@style/Body"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:fontFamily="serif"
+            android:text="Leviathan OS"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/btnMinimize"
+            android:layout_width="48dp"
+            android:layout_height="40dp"
+            android:contentDescription="Minimizar"
+            android:gravity="center"
+            android:text="—"
+            android:textColor="#F2EBD3"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <TextView android:id="@+id/tab0" style="@style/Tab" android:text="Auto-Farm" />
+        <TextView android:id="@+id/tab1" style="@style/Tab" android:text="Varas &amp; Wiki" />
+        <TextView android:id="@+id/tab2" style="@style/Tab" android:text="Boss &amp; Missões" />
+        <TextView android:id="@+id/tab3" style="@style/Tab" android:text="Sistema/ Janela" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="210dp">
+
+        <ViewFlipper
+            android:id="@+id/pages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView android:id="@+id/txtBot" style="@style/Body" />
+                <Button android:id="@+id/btnBot" style="@style/Glass" />
+                <CheckBox android:id="@+id/chkPerfect" style="@style/Body" android:text="Perfect Catch (reação mais rápida)" />
+                <CheckBox android:id="@+id/chkBoss" style="@style/Body" android:text="Desviar de ataques de Boss (experimental)" />
+            </LinearLayout>
+
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+<Button android:id="@+id/fMoney" style="@style/Glass" android:layout_width="0dp" android:layout_weight="1" android:text="Money" />
+<Button android:id="@+id/fXp" style="@style/Glass" android:layout_width="0dp" android:layout_weight="1" android:text="XP" />
+<Button android:id="@+id/fBoss" style="@style/Glass" android:layout_width="0dp" android:layout_weight="1" android:text="Boss" />
+<Button android:id="@+id/fAfk" style="@style/Glass" android:layout_width="0dp" android:layout_weight="1" android:text="AFK" />
+</LinearLayout>
+<TextView android:id="@+id/txtRods" style="@style/Body" />
+<TextView style="@style/Body" android:text="
+Simulador" />
+<Button android:id="@+id/btnRod" style="@style/Glass" android:text="" />
+<Button android:id="@+id/btnEnchant" style="@style/Glass" android:text="" />
+<TextView android:id="@+id/txtSim" style="@style/Body" />
+<TextView style="@style/Body" android:text="
+Bestiário" />
+<Button android:id="@+id/bLocal" style="@style/Glass" android:text="" />
+<Button android:id="@+id/bHora" style="@style/Glass" android:text="" />
+<Button android:id="@+id/bClima" style="@style/Glass" android:text="" />
+<Button android:id="@+id/bIsca" style="@style/Glass" android:text="" />
+<TextView android:id="@+id/txtFish" style="@style/Body" />
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView style="@style/Body" android:text="Maestria da Lullaby: troca o modo a cada 8 s, por 3 minutos. Os acertos no metrônomo são seus." />
+<TextView android:id="@+id/txtTimer" style="@style/Body" />
+<Button android:id="@+id/btnMark" style="@style/Glass" android:text="Marcar botão de modo" />
+<Button android:id="@+id/btnLullaby" style="@style/Glass" android:text="" />
+</LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView android:id="@+id/txtSystem" style="@style/Body" />
+
+                <TextView style="@style/Body" android:text="Opacidade do painel" />
+
+                <SeekBar
+                    android:id="@+id/seekAlpha"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="60"
+                    android:progress="60" />
+
+                <Button android:id="@+id/btnRefresh" style="@style/Glass" android:text="Atualizar diagnóstico" />
+<Button android:id="@+id/btnApps" style="@style/Glass" android:text="Abrir app em janela flutuante" />
+
+                <Button android:id="@+id/btnStop" style="@style/Glass" android:text="Encerrar Leviathan OS" />
+            </LinearLayout>
+        </ViewFlipper>
+    </ScrollView>
+</LinearLayout>

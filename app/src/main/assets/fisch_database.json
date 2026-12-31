@@ -1,0 +1,583 @@
+{
+ "atualizado": "2026-12-30",
+ "fontes": [
+  "cixgaming.com",
+  "tierlistings.com",
+  "stealthygaming.com (encantamentos, 28/12/2026)",
+  "beebom.com",
+  "deltiasgaming.com (Moosewood, 2025)",
+  "fisch.fandom.com (Roslit)"
+ ],
+ "varas": [
+  {
+   "nome": "Olympian Godbreaker",
+   "lure": 98.1,
+   "sorte": 265,
+   "controle": 0.18,
+   "resiliencia": 19.81,
+   "filtros": [
+    "Money"
+   ],
+   "obter": "Nível 981, 50.000.000 C$",
+   "nota": ""
+  },
+  {
+   "nome": "Halibut Harpoon",
+   "lure": 132,
+   "sorte": 288,
+   "controle": 0.1,
+   "resiliencia": 56,
+   "filtros": [
+    "Money"
+   ],
+   "obter": "Não pode mais ser obtida",
+   "nota": ""
+  },
+  {
+   "nome": "Pinion's Aria",
+   "lure": null,
+   "sorte": null,
+   "controle": null,
+   "resiliencia": null,
+   "filtros": [
+    "XP"
+   ],
+   "obter": "Nível 424, missões",
+   "nota": "2,42x XP em Perfect Catch"
+  },
+  {
+   "nome": "Great Rod of Oscar",
+   "lure": 95,
+   "sorte": 280,
+   "controle": 0.1,
+   "resiliencia": 20,
+   "filtros": [
+    "XP"
+   ],
+   "obter": "Nível 250, 2.500.000 C$",
+   "nota": "1,35x XP"
+  },
+  {
+   "nome": "Cusk Purger",
+   "lure": null,
+   "sorte": null,
+   "controle": null,
+   "resiliencia": null,
+   "filtros": [
+    "Boss"
+   ],
+   "obter": "Nível 400, craft 750.000 C$",
+   "nota": ""
+  },
+  {
+   "nome": "Titanium Rod",
+   "lure": null,
+   "sorte": null,
+   "controle": 0.3,
+   "resiliencia": 75,
+   "filtros": [
+    "AFK",
+    "Boss"
+   ],
+   "obter": "Nível 250, 200.000 C$",
+   "nota": ""
+  },
+  {
+   "nome": "Seraphic Rod",
+   "lure": 100,
+   "sorte": 225,
+   "controle": 0.25,
+   "resiliencia": 20,
+   "filtros": [
+    "AFK"
+   ],
+   "obter": "Grátis no nível 1000",
+   "nota": ""
+  },
+  {
+   "nome": "Dreambreaker",
+   "lure": 120,
+   "sorte": 215,
+   "controle": 0.23,
+   "resiliencia": 66,
+   "filtros": [
+    "AFK"
+   ],
+   "obter": "5.000.000 C$, Cultist Lair",
+   "nota": ""
+  },
+  {
+   "nome": "Masterline Rod",
+   "lure": 1000,
+   "sorte": 350,
+   "controle": 0.15,
+   "resiliencia": 50,
+   "filtros": [
+    "AFK",
+    "Money"
+   ],
+   "obter": "Bestiário e Rod Journal completos",
+   "nota": "Fontes divergem no controle (0,15 ou 0,2)"
+  },
+  {
+   "nome": "Lullaby",
+   "lure": 90,
+   "sorte": 225,
+   "controle": 0.25,
+   "resiliencia": 25,
+   "filtros": [
+    "AFK"
+   ],
+   "obter": "Missões do Simon (Hawaii)",
+   "nota": "Fontes divergem nos status"
+  },
+  {
+   "nome": "Lucky Rod",
+   "lure": null,
+   "sorte": 177,
+   "controle": null,
+   "resiliencia": null,
+   "filtros": [
+    "Money"
+   ],
+   "obter": "Moosewood, 4.500 C$",
+   "nota": ""
+  },
+  {
+   "nome": "Carbon Rod",
+   "lure": 15,
+   "sorte": 25,
+   "controle": 0.05,
+   "resiliencia": 10,
+   "filtros": [
+    "AFK"
+   ],
+   "obter": "Moosewood, 2.000 C$",
+   "nota": ""
+  }
+ ],
+ "encantamentos": [
+  {
+   "nome": "Nenhum",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Anomalous",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": "20% de peixe duplicado Anomalous"
+  },
+  {
+   "nome": "Divine",
+   "sorte": 50,
+   "lure": 25,
+   "controle": 0,
+   "resiliencia": 20,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Hasty",
+   "sorte": 0,
+   "lure": 55,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Immortal",
+   "sorte": 75,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 30,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Quality",
+   "sorte": 20,
+   "lure": 20,
+   "controle": 0,
+   "resiliencia": 10,
+   "progresso": 5,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Clever",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 2.25,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Mystical",
+   "sorte": 25,
+   "lure": 15,
+   "controle": 0,
+   "resiliencia": 45,
+   "progresso": 10,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Quantum",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 15,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": "25% Subspace (+10% em Perfect Cast)"
+  },
+  {
+   "nome": "Abyssal",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": "20% Abyssal; 80% +30% peso, 20% -40%"
+  },
+  {
+   "nome": "Controlled",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0.15,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Sea Overlord",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 40,
+   "nota": ""
+  },
+  {
+   "nome": "Resilient",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 35,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": "+10% tamanho"
+  },
+  {
+   "nome": "Sea King",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 30,
+   "nota": ""
+  },
+  {
+   "nome": "Steady",
+   "sorte": 0,
+   "lure": 0,
+   "controle": 0.05,
+   "resiliencia": 0,
+   "progresso": 20,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Lucky",
+   "sorte": 25,
+   "lure": 15,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": "+50% chance de mutação"
+  },
+  {
+   "nome": "Swift",
+   "sorte": 0,
+   "lure": 30,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 10,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": ""
+  },
+  {
+   "nome": "Storming",
+   "sorte": 50,
+   "lure": 25,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": "25% Electric; dobra na chuva, 2,5x na tempestade (não somado)"
+  },
+  {
+   "nome": "Breezed",
+   "sorte": 50,
+   "lure": 20,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 10,
+   "xp": 1.0,
+   "peso": 0,
+   "nota": "Dobra com vento (não somado)"
+  },
+  {
+   "nome": "Insight",
+   "sorte": 0,
+   "lure": 30,
+   "controle": 0,
+   "resiliencia": 0,
+   "progresso": 0,
+   "xp": 1.5,
+   "peso": 0,
+   "nota": "30% Purified"
+  }
+ ],
+ "bestiario": [
+  {
+   "nome": "Trout",
+   "local": "Moosewood",
+   "hora": "Qualquer",
+   "clima": "Limpo",
+   "isca": "Insect",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Largemouth Bass",
+   "local": "Moosewood",
+   "hora": "Qualquer",
+   "clima": "Chuva",
+   "isca": "Worm",
+   "estacao": "Primavera/Verão"
+  },
+  {
+   "nome": "Red Snapper",
+   "local": "Moosewood",
+   "hora": "Qualquer",
+   "clima": "Qualquer",
+   "isca": "Qualquer",
+   "estacao": "Verão/Outono"
+  },
+  {
+   "nome": "Sockeye Salmon",
+   "local": "Moosewood",
+   "hora": "Qualquer",
+   "clima": "Chuva",
+   "isca": "Bagel",
+   "estacao": "Outono/Inverno"
+  },
+  {
+   "nome": "Bream",
+   "local": "Moosewood",
+   "hora": "Dia",
+   "clima": "Neblina",
+   "isca": "Worm",
+   "estacao": "Primavera/Inverno"
+  },
+  {
+   "nome": "Anchovy",
+   "local": "Moosewood",
+   "hora": "Dia",
+   "clima": "Limpo",
+   "isca": "Qualquer",
+   "estacao": "Primavera"
+  },
+  {
+   "nome": "Yellowfin Tuna",
+   "local": "Moosewood",
+   "hora": "Qualquer",
+   "clima": "Qualquer",
+   "isca": "Qualquer",
+   "estacao": "Verão"
+  },
+  {
+   "nome": "Eel",
+   "local": "Moosewood",
+   "hora": "Noite",
+   "clima": "Qualquer",
+   "isca": "Qualquer",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Snook",
+   "local": "Moosewood",
+   "hora": "Qualquer",
+   "clima": "Limpo/Neblina",
+   "isca": "Shrimp",
+   "estacao": "Primavera"
+  },
+  {
+   "nome": "Flounder",
+   "local": "Moosewood",
+   "hora": "Noite",
+   "clima": "Vento",
+   "isca": "Squid",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Whiptail Catfish",
+   "local": "Moosewood",
+   "hora": "Noite",
+   "clima": "Qualquer",
+   "isca": "Seaweed",
+   "estacao": "Primavera/Outono"
+  },
+  {
+   "nome": "Goldfish",
+   "local": "Moosewood Pond",
+   "hora": "Dia",
+   "clima": "Limpo",
+   "isca": "Flakes",
+   "estacao": "Verão"
+  },
+  {
+   "nome": "Carp",
+   "local": "Moosewood Pond",
+   "hora": "Qualquer",
+   "clima": "Qualquer",
+   "isca": "Bagel",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Pike",
+   "local": "Moosewood Pond",
+   "hora": "Qualquer",
+   "clima": "Chuva",
+   "isca": "Insect",
+   "estacao": "Outono/Primavera"
+  },
+  {
+   "nome": "Clam",
+   "local": "Roslit Bay",
+   "hora": "Qualquer",
+   "clima": "Neblina",
+   "isca": "Seaweed",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Squid",
+   "local": "Roslit Bay",
+   "hora": "Noite",
+   "clima": "Neblina",
+   "isca": "Shrimp",
+   "estacao": "Inverno"
+  },
+  {
+   "nome": "Blue Tang",
+   "local": "Roslit Bay",
+   "hora": "Dia",
+   "clima": "Qualquer",
+   "isca": "Flakes",
+   "estacao": "Primavera/Verão"
+  },
+  {
+   "nome": "Butterflyfish",
+   "local": "Roslit Bay",
+   "hora": "Dia",
+   "clima": "Limpo/Neblina",
+   "isca": "Flakes",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Clownfish",
+   "local": "Roslit Bay",
+   "hora": "Qualquer",
+   "clima": "Neblina",
+   "isca": "Flakes",
+   "estacao": "Primavera/Verão"
+  },
+  {
+   "nome": "Angelfish",
+   "local": "Roslit Bay",
+   "hora": "Qualquer",
+   "clima": "Limpo",
+   "isca": "Worm",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Ribbon Eel",
+   "local": "Roslit Bay",
+   "hora": "Qualquer",
+   "clima": "Qualquer",
+   "isca": "Minnow",
+   "estacao": "Verão"
+  },
+  {
+   "nome": "Yellow Boxfish",
+   "local": "Roslit Bay",
+   "hora": "Dia",
+   "clima": "Chuva",
+   "isca": "Seaweed",
+   "estacao": "Qualquer"
+  },
+  {
+   "nome": "Chub",
+   "local": "Roslit Pond",
+   "hora": "Dia",
+   "clima": "Qualquer",
+   "isca": "Seaweed",
+   "estacao": "Primavera/Verão"
+  },
+  {
+   "nome": "Minnow",
+   "local": "Roslit Pond",
+   "hora": "Qualquer",
+   "clima": "Limpo",
+   "isca": "Bagel",
+   "estacao": "Primavera"
+  },
+  {
+   "nome": "Perch",
+   "local": "Roslit Pond",
+   "hora": "Qualquer",
+   "clima": "Limpo",
+   "isca": "Worm",
+   "estacao": "Qualquer"
+  }
+ ]
+}

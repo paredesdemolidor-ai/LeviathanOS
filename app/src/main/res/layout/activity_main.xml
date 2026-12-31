@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#06111F">
+
+    <com.leviathan.os.MoonSeaView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:fitsSystemWindows="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="bottom"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                style="@style/Body"
+                android:fontFamily="serif"
+                android:text="Leviathan OS"
+                android:textSize="32sp" />
+
+            <TextView android:id="@+id/txtStatus" style="@style/Body" />
+
+            <Button android:id="@+id/btnOverlay" style="@style/Glass" android:text="Permitir sobreposição" />
+            <Button android:id="@+id/btnA11y" style="@style/Glass" android:text="Ativar acessibilidade" />
+            <Button android:id="@+id/btnDiag" style="@style/Glass" android:text="Diagnóstico do celular" />
+            <Button android:id="@+id/btnStart" style="@style/Glass" android:text="Iniciar bolinha flutuante" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>
