@@ -22,4 +22,5 @@ object BotConfig {
     @Volatile var dodgeBoss = false
     @Volatile var paused = false
     @Volatile var status = "Parado"
+    @Volatile var snapshot: ((android.graphics.Bitmap) -> Unit)? = null
 }

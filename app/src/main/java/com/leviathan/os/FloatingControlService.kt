@@ -11,6 +11,7 @@ import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.PointF
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
@@ -31,7 +32,6 @@ class FloatingControlService : Service() {
     private var bubble: TextView? = null
     private var panel: View? = null
     private var closeTarget: TextView? = null
-    private var animating = false
     private var panelAlpha = 1f
     private lateinit var bubbleParams: WindowManager.LayoutParams
 
@@ -39,6 +39,7 @@ class FloatingControlService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        Prefs.init(this)
         startAsForeground()
         windows = getSystemService(WindowManager::class.java)
         if (!Settings.canDrawOverlays(this)) {
@@ -170,7 +171,7 @@ class FloatingControlService : Service() {
             }
             true
         }
-        view.setOnClickListener { expand() }
+        view.setOnClickListener { if (overlay == null) showMenu() else closeOverlay() }
         windows.addView(view, bubbleParams)
         bubble = view
     }
@@ -204,40 +205,126 @@ class FloatingControlService : Service() {
     }
 
     private fun expand() {
-        val ball = bubble ?: return
-        if (animating || panel != null) return
-        animating = true
-        ball.animate().rotation(360f).scaleX(0.2f).scaleY(0.2f).setDuration(220).withEndAction {
-            ball.visibility = View.GONE
-            val view = createPanel()
-            windows.addView(view, params(dp(320), WindowManager.LayoutParams.WRAP_CONTENT))
-            panel = view
-            BotConfig.paused = true
-            view.scaleX = 0.3f
-            view.scaleY = 0.3f
-            view.rotation = -20f
-            view.alpha = 0f
-            view.animate().scaleX(1f).scaleY(1f).rotation(0f).alpha(panelAlpha)
-                .setDuration(260).withEndAction { animating = false }
-        }
+        if (panel != null) return
+        closeOverlay()
+        val view = createPanel()
+        windows.addView(view, params(dp(320), WindowManager.LayoutParams.WRAP_CONTENT))
+        view.alpha = 0f
+        view.animate().alpha(panelAlpha).setDuration(150)
+        panel = view
+        bubble?.visibility = View.GONE
+        BotConfig.paused = true
     }
 
     private fun minimize() {
         val view = panel ?: return
-        if (animating) return
-        animating = true
-        view.animate().scaleX(0.3f).scaleY(0.3f).rotation(-20f).alpha(0f).setDuration(220)
-            .withEndAction {
-                windows.removeView(view)
-                panel = null
-                BotConfig.paused = false
-                bubble?.apply {
-                    visibility = View.VISIBLE
-                    animate().rotation(0f).scaleX(1f).scaleY(1f).setDuration(200)
-                        .withEndAction { animating = false }
-                }
-            }
+        panel = null
+        windows.removeView(view)
+        bubble?.visibility = View.VISIBLE
+        BotConfig.paused = false
     }
+
+    private var overlay: View? = null
+
+    private fun closeOverlay() {
+        overlay?.let { windows.removeView(it) }
+        overlay = null
+        BotConfig.paused = false
+    }
+
+    private fun showOverlay(view: View, layout: WindowManager.LayoutParams, pause: Boolean) {
+        closeOverlay()
+        windows.addView(view, layout)
+        overlay = view
+        BotConfig.paused = pause
+    }
+
+    private fun themed() = ContextThemeWrapper(this, android.R.style.Theme_Material)
+
+    private fun showMenu() {
+        bubble?.animate()?.rotationBy(360f)?.setDuration(250)
+        val view = Overlays.menu(
+            themed(), vision != null,
+            onFarm = {
+                closeOverlay()
+                when {
+                    vision != null -> stopVision()
+                    FischAccessibilityService.instance == null ->
+                        Toast.makeText(this, "Ative a acessibilidade", Toast.LENGTH_SHORT).show()
+                    else -> startActivity(
+                        Intent(this, CapturePermissionActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            },
+            onRod = { showRods() },
+            onSettings = { showSettings() },
+            onMore = { expand() },
+            onClose = { closeOverlay() }
+        )
+        val layout = params(dp(110), WindowManager.LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            x = dp(70)
+        }
+        showOverlay(view, layout, pause = false)
+    }
+
+    private fun showRods() {
+        val view = Overlays.rods(themed(), onCalibrate = { calibrateBar() }, onClose = { closeOverlay() })
+        // Janela com foco para o teclado funcionar na busca
+        val layout = params(dp(320), WindowManager.LayoutParams.WRAP_CONTENT).apply {
+            flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+        }
+        showOverlay(view, layout, pause = true)
+    }
+
+    private fun showSettings() {
+        val view = Overlays.settings(themed(), onButtons = { calibrateButtons() }, onClose = { closeOverlay() })
+        showOverlay(view, params(dp(300), WindowManager.LayoutParams.WRAP_CONTENT), pause = true)
+    }
+
+    private fun calibrate(prompts: List<String>, save: (android.graphics.Bitmap, List<PointF>) -> Unit) {
+        closeOverlay()
+        if (vision == null) {
+            Toast.makeText(this, "Toque em Iniciar antes de calibrar", Toast.LENGTH_LONG).show()
+            return
+        }
+        Toast.makeText(this, "Capturando a tela em 1 segundo", Toast.LENGTH_SHORT).show()
+        bubble?.postDelayed({
+            BotConfig.snapshot = { frame ->
+                val view = Overlays.calibration(
+                    themed(), frame, prompts,
+                    onDone = { points ->
+                        save(frame, points)
+                        closeOverlay()
+                        Toast.makeText(this, "Calibração salva", Toast.LENGTH_SHORT).show()
+                    },
+                    onCancel = { closeOverlay() }
+                )
+                val full = params(-1, -1).apply {
+                    flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                }
+                showOverlay(view, full, pause = true)
+            }
+        }, 1000)
+    }
+
+    private fun android.graphics.Bitmap.at(point: PointF) = getPixel(
+        (point.x * width).toInt().coerceIn(0, width - 1),
+        (point.y * height).toInt().coerceIn(0, height - 1)
+    )
+
+    private fun calibrateBar() = calibrate(
+        listOf("1/2: toque na barra que você controla", "2/2: toque na linha do peixe")
+    ) { frame, p -> Prefs.saveBar(frame.at(p[0]), frame.at(p[1]), p[0].y) }
+
+    private fun calibrateButtons() = calibrate(
+        listOf(
+            "1/4: toque no ícone da CÂMERA", "2/4: toque no X do menu",
+            "3/4: toque no botão da VARA", "4/4: toque no número amarelo do seu dinheiro"
+        )
+    ) { frame, p -> Prefs.saveButtons(p[0], p[1], p[2], p[3], frame.at(p[3])) }
 
     private fun createPanel(): View {
         val themed = ContextThemeWrapper(this, android.R.style.Theme_Material)
@@ -394,6 +481,8 @@ class FloatingControlService : Service() {
     }
 
     override fun onDestroy() {
+        closeOverlay()
+        BotConfig.snapshot = null
         stopVision()
         BotConfig.paused = false
         LullabyMode.stop()

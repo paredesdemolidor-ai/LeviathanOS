@@ -1,6 +1,8 @@
 package com.leviathan.os
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -31,6 +33,10 @@ class ScreenVisionEngine(
         fun r(x: Int, y: Int) = buffer.get(y * row + x * pixel).toInt() and 255
         fun g(x: Int, y: Int) = buffer.get(y * row + x * pixel + 1).toInt() and 255
         fun b(x: Int, y: Int) = buffer.get(y * row + x * pixel + 2).toInt() and 255
+        fun near(x: Int, y: Int, color: Int, tolerance: Int) =
+            abs(r(x, y) - Color.red(color)) <= tolerance &&
+                abs(g(x, y) - Color.green(color)) <= tolerance &&
+                abs(b(x, y) - Color.blue(color)) <= tolerance
         fun white(x: Int, y: Int) = r(x, y) > 222 && g(x, y) > 222 && b(x, y) > 222
     }
 
@@ -71,11 +77,29 @@ class ScreenVisionEngine(
         override fun run() {
             if (!running) return
             resizeIfRotated()
-            reader.acquireLatestImage()?.use { process(Frame(it)) }
+            reader.acquireLatestImage()?.use { image ->
+                BotConfig.snapshot?.let { deliver ->
+                    BotConfig.snapshot = null
+                    val bitmap = copy(image)
+                    Handler(Looper.getMainLooper()).post { deliver(bitmap) }
+                }
+                process(Frame(image))
+            }
             val reeling = SystemClock.uptimeMillis() - reelSeenAt < 500
             val delay = if (reeling) (if (BotConfig.perfectCatch) 30L else 60L) else 120L
             handler.postDelayed(this, delay)
         }
+    }
+
+    private fun copy(image: Image): Bitmap {
+        val plane = image.planes[0]
+        val padded = Bitmap.createBitmap(
+            plane.rowStride / plane.pixelStride, image.height, Bitmap.Config.ARGB_8888
+        )
+        plane.buffer.rewind()
+        padded.copyPixelsFromBuffer(plane.buffer)
+        plane.buffer.rewind()
+        return Bitmap.createBitmap(padded, 0, 0, image.width, image.height)
     }
 
     private fun metrics() = DisplayMetrics().also {
@@ -158,7 +182,7 @@ class ScreenVisionEngine(
         val now = SystemClock.uptimeMillis()
         val bar = findBar(frame)
         val fish = bar?.let { findFish(frame, it.y) }
-        if (bar != null && fish != null) {
+        if (bar != null && fish != null && Prefs.flag("reel")) {
             reel(frame, touch, bar, fish, now)
             return
         }
@@ -171,15 +195,15 @@ class ScreenVisionEngine(
         }
         if (now - reelSeenAt < 1500) return
         if (handleHud(frame, touch, now)) return
-        if (now >= castAt) {
+        if (Prefs.flag("cast") && now >= castAt) {
             // Botão da vara: segurar e soltar lança a linha
-            touch.press(screenW * 0.822f, screenH * 0.703f, 700L)
+            touch.press(screenW * Prefs.cast.x, screenH * Prefs.cast.y, 700L)
             castAt = now + 35_000
             shakeAt = now + 1500
             return
         }
         BotConfig.status = "Procurando Agitar"
-        if (now < shakeAt + 350) return
+        if (!Prefs.flag("shake") || now < shakeAt + 350) return
         val found = findShake(frame)
         val last = lastShake
         lastShake = found
@@ -263,32 +287,37 @@ class ScreenVisionEngine(
 
     /** O dinheiro em amarelo no canto inferior direito indica que o HUD está visível. */
     private fun hudVisible(frame: Frame): Boolean {
-        var yellow = 0
-        for (y in (frame.height * 0.89f).toInt() until (frame.height * 0.945f).toInt()) {
-            for (x in (frame.width * 0.89f).toInt() until (frame.width * 0.99f).toInt()) {
-                if (frame.r(x, y) > 200 && frame.g(x, y) > 165 && frame.b(x, y) < 140) yellow++
+        val point = Prefs.hud
+        val color = Prefs.hudColor
+        val cx = (frame.width * point.x).toInt()
+        val cy = (frame.height * point.y).toInt()
+        var hits = 0
+        for (y in max(0, cy - 6)..min(frame.height - 1, cy + 6)) {
+            for (x in max(0, cx - 30)..min(frame.width - 1, cx + 30)) {
+                val match = if (color != 0) frame.near(x, y, color, 40)
+                else frame.r(x, y) > 200 && frame.g(x, y) > 165 && frame.b(x, y) < 140
+                if (match) hits++
             }
         }
-        return yellow > 15
+        return hits > 8
     }
 
     /** Abre o menu recolhido, toca na câmera e fecha o menu. */
     private fun handleHud(frame: Frame, touch: FischAccessibilityService, now: Long): Boolean {
         if (now < hudAt) return true
-        val y = screenH * 0.0875f
         when (hudStep) {
             0 -> {
-                if (hudTries >= 2 || !hudVisible(frame)) return false
-                touch.tap(screenW * 0.916f, y)
+                if (!Prefs.flag("hud") || hudTries >= 2 || !hudVisible(frame)) return false
+                touch.tap(screenW * Prefs.menu.x, screenH * Prefs.menu.y)
                 hudTries++
                 hudStep = 1
             }
             1 -> {
-                touch.tap(screenW * 0.817f, y)
+                touch.tap(screenW * Prefs.camera.x, screenH * Prefs.camera.y)
                 hudStep = 2
             }
             else -> {
-                touch.tap(screenW * 0.919f, y)
+                touch.tap(screenW * Prefs.menu.x, screenH * Prefs.menu.y)
                 hudStep = 0
             }
         }
@@ -296,17 +325,26 @@ class ScreenVisionEngine(
         return true
     }
 
-    private fun findBar(frame: Frame): Bar? {
+    /** Linhas e colunas onde a barra é procurada; a calibração estreita a faixa. */
+    private fun reelRows(frame: Frame): IntRange {
+        val y = Prefs.barY
         val area = BotConfig.REEL_AREA
-        val x0 = (frame.width * area[0]).toInt()
-        val x1 = (frame.width * area[2]).toInt()
+        val top = if (y < 0f) area[1] else y - 0.03f
+        val bottom = if (y < 0f) area[3] else y + 0.03f
+        return (frame.height * top).toInt().coerceAtLeast(0) until
+            (frame.height * bottom).toInt().coerceAtMost(frame.height)
+    }
+
+    private fun findBar(frame: Frame): Bar? {
+        val x0 = (frame.width * 0.2f).toInt()
+        val x1 = (frame.width * 0.8f).toInt()
+        val color = Prefs.barColor
         var best: Bar? = null
-        for (y in (frame.height * area[1]).toInt() until (frame.height * area[3]).toInt()) {
+        for (y in reelRows(frame)) {
             var start = -1
             var end = -1
             for (x in x0..x1) {
-                val white = x < x1 && frame.white(x, y)
-                if (white) {
+                if (x < x1 && frame.near(x, y, color, 34)) {
                     if (start < 0) start = x
                     end = x
                 }
@@ -324,19 +362,13 @@ class ScreenVisionEngine(
     }
 
     private fun findFish(frame: Frame, barY: Int): Float? {
-        val area = BotConfig.REEL_AREA
-        val t = BotConfig.FISH_TOLERANCE
+        val color = Prefs.fishColor
         var sum = 0L
         var count = 0
         val rows = max(0, barY - 4)..min(frame.height - 1, barY + 4)
-        for (x in (frame.width * area[0]).toInt() until (frame.width * area[2]).toInt()) {
+        for (x in (frame.width * 0.2f).toInt() until (frame.width * 0.8f).toInt()) {
             var hits = 0
-            for (y in rows) {
-                if (abs(frame.r(x, y) - BotConfig.FISH_R) <= t &&
-                    abs(frame.g(x, y) - BotConfig.FISH_G) <= t &&
-                    abs(frame.b(x, y) - BotConfig.FISH_B) <= t
-                ) hits++
-            }
+            for (y in rows) if (frame.near(x, y, color, BotConfig.FISH_TOLERANCE)) hits++
             if (hits >= 5) {
                 sum += x
                 count++
@@ -369,7 +401,7 @@ class ScreenVisionEngine(
             holding = wanted
             holdChangedAt = now
         }
-        touch.hold(holding, screenW * 0.822f, screenH * 0.703f)
+        touch.hold(holding, screenW * Prefs.cast.x, screenH * Prefs.cast.y)
         BotConfig.status = "Pescando"
     }
 
