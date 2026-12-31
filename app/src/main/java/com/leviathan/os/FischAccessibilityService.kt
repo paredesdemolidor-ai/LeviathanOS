@@ -59,11 +59,13 @@ class FischAccessibilityService : AccessibilityService() {
         if (!isRobloxInFront) hold(false, 0f, 0f)
     }
 
-    fun tap(x: Float, y: Float) {
+    fun tap(x: Float, y: Float) = press(x, y, 40L)
+
+    fun press(x: Float, y: Float, millis: Long) {
         main.post {
             if (stroke != null || !isRobloxAt(x, y)) return@post
             val path = Path().apply { moveTo(x, y) }
-            send(GestureDescription.StrokeDescription(path, 0L, 40L), null)
+            send(GestureDescription.StrokeDescription(path, 0L, millis), null)
         }
     }
 

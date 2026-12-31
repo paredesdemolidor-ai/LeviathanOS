@@ -45,7 +45,12 @@ class ScreenVisionEngine(
     private var running = false
     private var stopped = false
 
-    private var cameraTapped = false
+    private var hudStep = 0
+    private var hudTries = 0
+    private var hudAt = 0L
+    private var castAt = 0L
+    private var wasReeling = false
+    private var holdChangedAt = 0L
     private var lastShake: Pair<Int, Int>? = null
     private var shakeAt = 0L
     private var reelSeenAt = 0L
@@ -100,6 +105,7 @@ class ScreenVisionEngine(
             )
         )
         running = true
+        castAt = SystemClock.uptimeMillis() + 2500
         handler.post(tick)
     }
 
@@ -149,12 +155,6 @@ class ScreenVisionEngine(
             }
             return
         }
-        if (!cameraTapped) {
-            touch.tap(screenW * BotConfig.CAMERA_X, screenH * BotConfig.CAMERA_Y)
-            cameraTapped = true
-            shakeAt = SystemClock.uptimeMillis() + 800
-            return
-        }
         val now = SystemClock.uptimeMillis()
         val bar = findBar(frame)
         val fish = bar?.let { findFish(frame, it.y) }
@@ -162,10 +162,24 @@ class ScreenVisionEngine(
             reel(frame, touch, bar, fish, now)
             return
         }
-        if (now - reelSeenAt < 500) return
+        if (now - reelSeenAt < 700) return
         release()
+        if (wasReeling) {
+            wasReeling = false
+            hudTries = 0
+            castAt = now + 3000
+        }
+        if (now - reelSeenAt < 1500) return
+        if (handleHud(frame, touch, now)) return
+        if (now >= castAt) {
+            // Botão da vara: segurar e soltar lança a linha
+            touch.press(screenW * 0.822f, screenH * 0.703f, 700L)
+            castAt = now + 35_000
+            shakeAt = now + 1500
+            return
+        }
         BotConfig.status = "Procurando Agitar"
-        if (now - shakeAt < 350) return
+        if (now < shakeAt + 350) return
         val found = findShake(frame)
         val last = lastShake
         lastShake = found
@@ -178,6 +192,7 @@ class ScreenVisionEngine(
                 found.second * screenH / frame.height.toFloat()
             )
             shakeAt = now
+            castAt = now + 35_000
             lastShake = null
         }
     }
@@ -226,11 +241,59 @@ class ScreenVisionEngine(
             val bw = right - left + 1
             val bh = bottom - top + 1
             val square = bw.toFloat() / bh in 0.75f..1.33f
-            if (square && bw >= minSide && bw <= maxSide && count < bw * bh * 0.6f) {
+            if (square && bw >= minSide && bw <= maxSide && count < bw * bh * 0.6f &&
+                darkShare(frame, x0 + left, y0 + top, bw, bh) > 0.45f
+            ) {
                 return Pair(x0 + (left + right) / 2, y0 + (top + bottom) / 2)
             }
         }
         return null
+    }
+
+    /** O botão Agitar é escuro por dentro; brilhos da vara sobre o cenário não são. */
+    private fun darkShare(frame: Frame, left: Int, top: Int, width: Int, height: Int): Float {
+        var dark = 0
+        for (y in top until top + height) {
+            for (x in left until left + width) {
+                if (frame.r(x, y) < 75 && frame.g(x, y) < 75 && frame.b(x, y) < 75) dark++
+            }
+        }
+        return dark.toFloat() / (width * height)
+    }
+
+    /** O dinheiro em amarelo no canto inferior direito indica que o HUD está visível. */
+    private fun hudVisible(frame: Frame): Boolean {
+        var yellow = 0
+        for (y in (frame.height * 0.89f).toInt() until (frame.height * 0.945f).toInt()) {
+            for (x in (frame.width * 0.89f).toInt() until (frame.width * 0.99f).toInt()) {
+                if (frame.r(x, y) > 200 && frame.g(x, y) > 165 && frame.b(x, y) < 140) yellow++
+            }
+        }
+        return yellow > 15
+    }
+
+    /** Abre o menu recolhido, toca na câmera e fecha o menu. */
+    private fun handleHud(frame: Frame, touch: FischAccessibilityService, now: Long): Boolean {
+        if (now < hudAt) return true
+        val y = screenH * 0.0875f
+        when (hudStep) {
+            0 -> {
+                if (hudTries >= 2 || !hudVisible(frame)) return false
+                touch.tap(screenW * 0.916f, y)
+                hudTries++
+                hudStep = 1
+            }
+            1 -> {
+                touch.tap(screenW * 0.817f, y)
+                hudStep = 2
+            }
+            else -> {
+                touch.tap(screenW * 0.919f, y)
+                hudStep = 0
+            }
+        }
+        hudAt = now + 900
+        return true
     }
 
     private fun findBar(frame: Frame): Bar? {
@@ -286,6 +349,7 @@ class ScreenVisionEngine(
     private fun reel(frame: Frame, touch: FischAccessibilityService, bar: Bar, fish: Float, now: Long) {
         val fresh = now - reelSeenAt > 500
         reelSeenAt = now
+        wasReeling = true
         val dt = if (fresh) 0f else (now - previousAt) / 1000f
         val barSpeed = if (dt > 0f) (bar.center - previousBar) / dt else 0f
         val fishSpeed = if (dt > 0f) (fish - previousFish) / dt else 0f
@@ -298,8 +362,14 @@ class ScreenVisionEngine(
         if (BotConfig.dodgeBoss) target = avoid(frame, target, bar.width / 2f)
         val error = target - (bar.center + barSpeed * lead)
 
-        if (error > 1f) holding = true else if (error < -1f) holding = false
-        touch.hold(holding, screenW * 0.5f, screenH * 0.6f)
+        // Zona morta e tempo mínimo evitam que o toque fique piscando
+        val dead = max(2f, bar.width * 0.08f)
+        val wanted = if (error > dead) true else if (error < -dead) false else holding
+        if (wanted != holding && now - holdChangedAt >= 80) {
+            holding = wanted
+            holdChangedAt = now
+        }
+        touch.hold(holding, screenW * 0.822f, screenH * 0.703f)
         BotConfig.status = "Pescando"
     }
 
