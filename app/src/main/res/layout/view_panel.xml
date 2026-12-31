@@ -56,6 +56,8 @@
 
                 <TextView android:id="@+id/txtBot" style="@style/Body" />
                 <Button android:id="@+id/btnBot" style="@style/Glass" />
+                <Button android:id="@+id/btnRods" style="@style/Glass" android:text="Vara" />
+                <Button android:id="@+id/btnSettings" style="@style/Glass" android:text="Ajustes" />
                 <CheckBox android:id="@+id/chkPerfect" style="@style/Body" android:text="Perfect Catch (reação mais rápida)" />
                 <CheckBox android:id="@+id/chkBoss" style="@style/Body" android:text="Desviar de ataques de Boss (experimental)" />
             </LinearLayout>

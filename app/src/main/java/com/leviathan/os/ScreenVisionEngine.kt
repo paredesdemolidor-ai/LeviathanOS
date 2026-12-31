@@ -286,20 +286,16 @@ class ScreenVisionEngine(
     }
 
     /** O dinheiro em amarelo no canto inferior direito indica que o HUD está visível. */
+    /** "Nível" e o dinheiro, em amarelo no canto inferior direito. Conferido em prints reais. */
     private fun hudVisible(frame: Frame): Boolean {
-        val point = Prefs.hud
-        val color = Prefs.hudColor
-        val cx = (frame.width * point.x).toInt()
-        val cy = (frame.height * point.y).toInt()
-        var hits = 0
-        for (y in max(0, cy - 6)..min(frame.height - 1, cy + 6)) {
-            for (x in max(0, cx - 30)..min(frame.width - 1, cx + 30)) {
-                val match = if (color != 0) frame.near(x, y, color, 40)
-                else frame.r(x, y) > 200 && frame.g(x, y) > 165 && frame.b(x, y) < 140
-                if (match) hits++
+        var yellow = 0
+        for (y in (frame.height * 0.855f).toInt() until (frame.height * 0.945f).toInt()) {
+            for (x in (frame.width * 0.91f).toInt() until (frame.width * 0.995f).toInt()) {
+                val r = frame.r(x, y)
+                if (r > 155 && frame.g(x, y) > 125 && r - frame.b(x, y) > 45) yellow++
             }
         }
-        return hits > 8
+        return yellow > 12
     }
 
     /** Abre o menu recolhido, toca na câmera e fecha o menu. */

@@ -47,17 +47,6 @@ object Overlays {
         setPadding(dp(10), dp(8), dp(10), dp(10))
     }
 
-    fun menu(
-        context: Context, running: Boolean, onFarm: () -> Unit, onRod: () -> Unit,
-        onSettings: () -> Unit, onMore: () -> Unit, onClose: () -> Unit
-    ): View = context.column().apply {
-        addView(context.button(if (running) "■ Parar" else "▶ Iniciar", onFarm))
-        addView(context.button("Vara", onRod))
-        addView(context.button("Ajustes", onSettings))
-        addView(context.button("Mais", onMore))
-        addView(context.button("✕", onClose))
-    }
-
     private fun Context.screen(title: String, onClose: () -> Unit, content: LinearLayout.() -> Unit) =
         column().apply {
             addView(label(title, 18f))
@@ -124,6 +113,7 @@ object Overlays {
             toggle("perfect", "Perfect Catch") { BotConfig.perfectCatch = it }
             toggle("dodge", "Desviar de ataques (teste)", false) { BotConfig.dodgeBoss = it }
             list.addView(context.button("Marcar botões do jogo", onButtons))
+            list.addView(context.button("Restaurar posições padrão") { Prefs.resetButtons() })
             addView(
                 ScrollView(context).apply { addView(list) },
                 LinearLayout.LayoutParams(-1, context.dp(210))

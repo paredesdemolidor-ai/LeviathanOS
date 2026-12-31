@@ -171,7 +171,7 @@ class FloatingControlService : Service() {
             }
             true
         }
-        view.setOnClickListener { if (overlay == null) showMenu() else closeOverlay() }
+        view.setOnClickListener { expand() }
         windows.addView(view, bubbleParams)
         bubble = view
     }
@@ -209,19 +209,30 @@ class FloatingControlService : Service() {
         closeOverlay()
         val view = createPanel()
         windows.addView(view, params(dp(320), WindowManager.LayoutParams.WRAP_CONTENT))
-        view.alpha = 0f
-        view.animate().alpha(panelAlpha).setDuration(150)
         panel = view
-        bubble?.visibility = View.GONE
         BotConfig.paused = true
+        // As duas animações correm juntas: o painel nunca fica esperando a bolinha
+        bubble?.let { ball ->
+            ball.animate().rotation(360f).scaleX(0.2f).scaleY(0.2f).setDuration(260)
+                .withEndAction { if (panel != null) ball.visibility = View.GONE }
+        }
+        view.scaleX = 0.2f
+        view.scaleY = 0.2f
+        view.rotation = -25f
+        view.alpha = 0f
+        view.animate().scaleX(1f).scaleY(1f).rotation(0f).alpha(panelAlpha).setDuration(300)
     }
 
     private fun minimize() {
         val view = panel ?: return
         panel = null
-        windows.removeView(view)
-        bubble?.visibility = View.VISIBLE
         BotConfig.paused = false
+        view.animate().scaleX(0.1f).scaleY(0.1f).rotation(-25f).alpha(0f).setDuration(220)
+            .withEndAction { if (view.isAttachedToWindow) windows.removeView(view) }
+        bubble?.apply {
+            visibility = View.VISIBLE
+            animate().rotation(0f).scaleX(1f).scaleY(1f).setDuration(260)
+        }
     }
 
     private var overlay: View? = null
@@ -240,34 +251,6 @@ class FloatingControlService : Service() {
     }
 
     private fun themed() = ContextThemeWrapper(this, android.R.style.Theme_Material)
-
-    private fun showMenu() {
-        bubble?.animate()?.rotationBy(360f)?.setDuration(250)
-        val view = Overlays.menu(
-            themed(), vision != null,
-            onFarm = {
-                closeOverlay()
-                when {
-                    vision != null -> stopVision()
-                    FischAccessibilityService.instance == null ->
-                        Toast.makeText(this, "Ative a acessibilidade", Toast.LENGTH_SHORT).show()
-                    else -> startActivity(
-                        Intent(this, CapturePermissionActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-            },
-            onRod = { showRods() },
-            onSettings = { showSettings() },
-            onMore = { expand() },
-            onClose = { closeOverlay() }
-        )
-        val layout = params(dp(110), WindowManager.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            x = dp(70)
-        }
-        showOverlay(view, layout, pause = false)
-    }
 
     private fun showRods() {
         val view = Overlays.rods(themed(), onCalibrate = { calibrateBar() }, onClose = { closeOverlay() })
@@ -362,13 +345,15 @@ class FloatingControlService : Service() {
         }
         view.findViewById<CheckBox>(R.id.chkPerfect).apply {
             isChecked = BotConfig.perfectCatch
-            setOnCheckedChangeListener { _, checked -> BotConfig.perfectCatch = checked }
+            setOnCheckedChangeListener { _, checked -> BotConfig.perfectCatch = checked; Prefs.setFlag("perfect", checked) }
         }
         view.findViewById<CheckBox>(R.id.chkBoss).apply {
             isChecked = BotConfig.dodgeBoss
-            setOnCheckedChangeListener { _, checked -> BotConfig.dodgeBoss = checked }
+            setOnCheckedChangeListener { _, checked -> BotConfig.dodgeBoss = checked; Prefs.setFlag("dodge", checked) }
         }
 
+        view.findViewById<Button>(R.id.btnRods).setOnClickListener { minimize(); showRods() }
+        view.findViewById<Button>(R.id.btnSettings).setOnClickListener { minimize(); showSettings() }
         PanelBinder.bindWiki(view)
         bindLullaby(view)
         view.findViewById<Button>(R.id.btnApps).setOnClickListener {

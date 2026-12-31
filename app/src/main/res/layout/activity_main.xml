@@ -31,6 +31,9 @@
 
             <Button android:id="@+id/btnOverlay" style="@style/Glass" android:text="Permitir sobreposição" />
             <Button android:id="@+id/btnA11y" style="@style/Glass" android:text="Ativar acessibilidade" />
+            <Button android:id="@+id/btnRods" style="@style/Glass" android:text="Varas" />
+            <Button android:id="@+id/btnSettings" style="@style/Glass" android:text="Ajustes do farm" />
+            <Button android:id="@+id/btnGuides" style="@style/Glass" android:text="Vídeos e wiki" />
             <Button android:id="@+id/btnDiag" style="@style/Glass" android:text="Diagnóstico do celular" />
             <Button android:id="@+id/btnStart" style="@style/Glass" android:text="Iniciar bolinha flutuante" />
         </LinearLayout>

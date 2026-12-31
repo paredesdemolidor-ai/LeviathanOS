@@ -65,6 +65,12 @@ object Prefs {
     val hudColor get() = store.getInt("hudColor", 0)
     val hud get() = point("hud", 0.94f, 0.917f)
 
+    fun resetButtons() {
+        val edit = store.edit().remove("hudColor")
+        listOf("camera", "menu", "cast", "hud").forEach { edit.remove("$it.x").remove("$it.y") }
+        edit.apply()
+    }
+
     fun saveButtons(camera: PointF, menu: PointF, cast: PointF, hud: PointF, color: Int) {
         val edit = store.edit().putInt("hudColor", color)
         listOf("camera" to camera, "menu" to menu, "cast" to cast, "hud" to hud).forEach { (k, p) ->
